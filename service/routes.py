@@ -1,6 +1,4 @@
-"""
-Controller for routes
-"""
+"""Controller for routes"""
 from flask import jsonify, url_for, abort
 from service import app
 from service.common import status
@@ -22,7 +20,7 @@ def health():
 ############################################################
 @app.route("/")
 def index():
-    """Returns information abut the service"""
+    """Returns information about the service"""
     app.logger.info("Request for Base URL")
     return jsonify(
         status=status.HTTP_200_OK,
@@ -39,10 +37,7 @@ def index():
 def list_counters():
     """Lists all counters"""
     app.logger.info("Request to list all counters...")
-
-    counters = [dict(name=count[0], counter=count[1]) 
-    for count in COUNTER.items()]
-
+    counters = [dict(name=count[0], counter=count[1]) for count in COUNTER.items()]
     return jsonify(counters)
 
 
@@ -53,13 +48,11 @@ def list_counters():
 def create_counters(name):
     """Creates a new counter"""
     app.logger.info("Request to Create counter: %s...", name)
-
     if name in COUNTER:
-        return abort(status.HTTP_409_CONFLICT, f"Count {name}  exist")
+        return abort(status.HTTP_409_CONFLICT, f"Count {name} exist")
 
     COUNTER[name] = 0
-
-    location_url = url_for("read_ctrs", name=name, _external=True)
+    location_url = url_for("read_counters", name=name, _external=True)
     return (
         jsonify(name=name, counter=0),
         status.HTTP_201_CREATED,
@@ -74,7 +67,6 @@ def create_counters(name):
 def read_counters(name):
     """Reads a single counter"""
     app.logger.info("Request to Read counter: %s...", name)
-
     if name not in COUNTER:
         return abort(status.HTTP_404_NOT_FOUND, f"Ctr {name} don't exist")
 
@@ -89,12 +81,10 @@ def read_counters(name):
 def update_counters(name):
     """Updates a counter"""
     app.logger.info("Request to Update counter: %s...", name)
-
     if name not in COUNTER:
         return abort(status.HTTP_404_NOT_FOUND, f"Ctr {name} don't exist")
 
     COUNTER[name] += 1
-
     counter = COUNTER[name]
     return jsonify(name=name, counter=counter)
 
@@ -106,10 +96,8 @@ def update_counters(name):
 def delete_counters(name):
     """Deletes a counter"""
     app.logger.info("Request to Delete counter: %s...", name)
-
     if name in COUNTER:
         COUNTER.pop(name)
-
     return "", status.HTTP_204_NO_CONTENT
 
 
